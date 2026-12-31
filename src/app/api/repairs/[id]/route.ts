@@ -22,6 +22,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       ...(body.estimatedCost !== undefined
         ? { estimatedCost: body.estimatedCost === "" ? null : Number(body.estimatedCost) }
         : {}),
+      // Operator may correct the repair date/time.
+      ...(body.occurredAt ? { createdAt: new Date(body.occurredAt) } : {}),
     },
   });
 

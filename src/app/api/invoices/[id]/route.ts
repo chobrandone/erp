@@ -79,6 +79,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       ...(body.description !== undefined ? { description: body.description || null } : {}),
       ...(body.amount !== undefined ? { amount: Number(body.amount) } : {}),
       ...(body.dueAt !== undefined ? { dueAt: body.dueAt ? new Date(body.dueAt) : null } : {}),
+      ...(body.issuedAt ? { issuedAt: new Date(body.issuedAt) } : {}),
+      ...(body.paymentMethod !== undefined ? { paymentMethod: body.paymentMethod || null } : {}),
       status: nextStatus,
       paidAt: nextStatus === "PAID" ? current.paidAt ?? new Date() : null,
       ...(clearReceipt

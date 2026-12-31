@@ -20,6 +20,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         ? { completed: body.completed, completionTime: body.completed ? new Date() : null }
         : {}),
       ...(body.remarks !== undefined ? { remarks: body.remarks || null } : {}),
+      // Operator may correct the movement date/time.
+      ...(body.occurredAt ? { createdAt: new Date(body.occurredAt) } : {}),
     },
   });
 

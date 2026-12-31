@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Pencil, X } from "lucide-react";
 import { inputClass } from "@/components/shared/FormSection";
+import { toDepotInput, depotInputToISO } from "@/lib/utils";
 import {
   REPAIR_COMPONENTS,
   REPAIR_DAMAGE_TYPES,
@@ -26,6 +27,7 @@ export function EditRepairButton({
     repairResponsibility: string | null;
     description: string | null;
     estimatedCost: number | null;
+    createdAt: string; // ISO
   };
 }) {
   const t = useTranslations("repair");
@@ -42,6 +44,7 @@ export function EditRepairButton({
     repairResponsibility: repair.repairResponsibility ?? "",
     description: repair.description ?? "",
     estimatedCost: repair.estimatedCost != null ? String(repair.estimatedCost) : "",
+    occurredAt: toDepotInput(repair.createdAt),
   });
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -51,10 +54,11 @@ export function EditRepairButton({
     e.preventDefault();
     setSubmitting(true);
     try {
+      const { occurredAt, ...rest } = form;
       const res = await fetch(`/api/repairs/${repair.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...rest, occurredAt: occurredAt ? depotInputToISO(occurredAt) : undefined }),
       });
       if (res.ok) {
         setOpen(false);
@@ -120,6 +124,10 @@ export function EditRepairButton({
                 <div>
                   <label className="block text-xs font-medium text-fg-muted mb-1.5">{t("estimatedCost")}</label>
                   <input type="number" className={inputClass} value={form.estimatedCost} onChange={(e) => set("estimatedCost", e.target.value)} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-fg-muted mb-1.5">{tc("dateTime")}</label>
+                  <input type="datetime-local" className={inputClass} value={form.occurredAt} onChange={(e) => set("occurredAt", e.target.value)} />
                 </div>
               </div>
               <div>

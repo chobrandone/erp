@@ -18,6 +18,7 @@ type Row = {
   typeCode: string;
   lineName: string;
   status: string;
+  isoCode: string;
   locationCode: string;
   enteredAt: string;
   freeDays: number;
@@ -87,7 +88,7 @@ export function InventoryExplorer({
     },
     { header: t("freeDaysAllowed"), accessor: (r) => `${r.freeDays} ${t("daysUnit")}` },
     { header: tc("date"), accessor: (r) => formatDate(r.enteredAt) },
-    { header: tc("actions"), accessor: (r) => <ContainerEditButton id={r.containerId} containerNumber={r.containerNumber} status={r.status} /> },
+    { header: tc("actions"), accessor: (r) => <ContainerEditButton id={r.containerId} containerNumber={r.containerNumber} status={r.status} isoCode={r.isoCode} /> },
   ];
 
   return (
@@ -146,7 +147,7 @@ export function InventoryExplorer({
 }
 
 // Edit a container's number (and status) in place, via PATCH /api/containers/[id].
-function ContainerEditButton({ id, containerNumber, status }: { id: string; containerNumber: string; status: string }) {
+function ContainerEditButton({ id, containerNumber, status, isoCode }: { id: string; containerNumber: string; status: string; isoCode: string }) {
   const tc = useTranslations("common");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -154,6 +155,7 @@ function ContainerEditButton({ id, containerNumber, status }: { id: string; cont
   const [error, setError] = useState<string | null>(null);
   const [number, setNumber] = useState(containerNumber);
   const [st, setSt] = useState(status);
+  const [iso, setIso] = useState(isoCode);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -163,7 +165,7 @@ function ContainerEditButton({ id, containerNumber, status }: { id: string; cont
       const res = await fetch(`/api/containers/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ containerNumber: number, status: st }),
+        body: JSON.stringify({ containerNumber: number, status: st, isoCode: iso }),
       });
       if (res.ok) { setOpen(false); router.refresh(); }
       else setError((await res.json().catch(() => null))?.error ?? tc("saveFailed"));
@@ -191,6 +193,10 @@ function ContainerEditButton({ id, containerNumber, status }: { id: string; cont
                   {!CONTAINER_STATUSES.includes(st) && <option value={st}>{st}</option>}
                   {CONTAINER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-fg-muted mb-1.5">CODE ISO</label>
+                <input className={inputClass} value={iso} onChange={(e) => setIso(e.target.value.toUpperCase())} placeholder="22G1 / 42G1 / 45R1 …" />
               </div>
               {error && <p className="text-sm text-red-500">{error}</p>}
               <div className="flex justify-end gap-2 pt-1">

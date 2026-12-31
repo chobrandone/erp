@@ -73,6 +73,7 @@ export default async function MaintenanceRepairPage({
               repairResponsibility: r.repairResponsibility,
               description: r.description,
               estimatedCost: r.estimatedCost,
+              createdAt: r.createdAt.toISOString(),
             }}
           />
           <ConfirmDeleteButton apiPath={`/api/repairs/${r.id}`} />

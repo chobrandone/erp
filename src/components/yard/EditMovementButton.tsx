@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Pencil, X } from "lucide-react";
 import { inputClass } from "@/components/shared/FormSection";
+import { toDepotInput, depotInputToISO } from "@/lib/utils";
 
 type Reason = "YARD_ALLOCATION" | "YARD_REPOSITION" | "PTI" | "REEFER_CONNECTION" | "REPAIR" | "GATE_OUT";
 
@@ -19,6 +20,7 @@ export function EditMovementButton({
     supervisorName: string | null;
     completed: boolean;
     remarks: string | null;
+    createdAt: string; // ISO
   };
 }) {
   const t = useTranslations("yard");
@@ -33,16 +35,18 @@ export function EditMovementButton({
     supervisorName: movement.supervisorName ?? "",
     completed: movement.completed,
     remarks: movement.remarks ?? "",
+    occurredAt: toDepotInput(movement.createdAt),
   });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     try {
+      const { occurredAt, ...rest } = form;
       const res = await fetch(`/api/movements/${movement.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...rest, occurredAt: occurredAt ? depotInputToISO(occurredAt) : undefined }),
       });
       if (res.ok) {
         setOpen(false);
@@ -69,6 +73,15 @@ export function EditMovementButton({
               </button>
             </div>
             <form onSubmit={handleSubmit} className="p-4 space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-fg-muted mb-1.5">{tc("dateTime")}</label>
+                <input
+                  type="datetime-local"
+                  className={inputClass}
+                  value={form.occurredAt}
+                  onChange={(e) => setForm((f) => ({ ...f, occurredAt: e.target.value }))}
+                />
+              </div>
               <div>
                 <label className="block text-xs font-medium text-fg-muted mb-1.5">{t("reason")}</label>
                 <select

@@ -33,6 +33,7 @@ export default async function ContainerInventoryPage() {
     typeCode: inv.container.containerType.code,
     lineName: inv.container.shippingLine?.name ?? "-",
     status: inv.container.status,
+    isoCode: inv.container.isoCode ?? "",
     locationCode: inv.location.code,
     enteredAt: inv.enteredAt.toISOString(),
     freeDays: inv.container.gateTransactions[0]?.freeDays ?? DEFAULT_FREE_DAYS,

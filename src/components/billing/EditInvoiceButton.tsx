@@ -8,6 +8,8 @@ import { inputClass } from "@/components/shared/FormSection";
 
 type Option = { id: string; label: string };
 
+const PAYMENT_METHODS = ["Espèces", "Virement bancaire (BICEC)", "Mobile Money", "Chèque", "Autre"];
+
 export function EditInvoiceButton({
   invoice,
   customers,
@@ -18,6 +20,8 @@ export function EditInvoiceButton({
     description: string | null;
     amount: number;
     dueAt: string | null;
+    issuedAt: string;
+    paymentMethod: string | null;
   };
   customers: Option[];
 }) {
@@ -31,6 +35,8 @@ export function EditInvoiceButton({
     description: invoice.description ?? "",
     amount: String(invoice.amount),
     dueAt: invoice.dueAt ? invoice.dueAt.slice(0, 10) : "",
+    issuedAt: invoice.issuedAt.slice(0, 10),
+    paymentMethod: invoice.paymentMethod ?? "",
   });
 
   async function handleSubmit(e: React.FormEvent) {
@@ -108,6 +114,15 @@ export function EditInvoiceButton({
                 />
               </div>
               <div>
+                <label className="block text-xs font-medium text-fg-muted mb-1.5">{t("issuedOn")}</label>
+                <input
+                  type="date"
+                  className={inputClass}
+                  value={form.issuedAt}
+                  onChange={(e) => setForm((f) => ({ ...f, issuedAt: e.target.value }))}
+                />
+              </div>
+              <div>
                 <label className="block text-xs font-medium text-fg-muted mb-1.5">{t("dueOn")}</label>
                 <input
                   type="date"
@@ -115,6 +130,22 @@ export function EditInvoiceButton({
                   value={form.dueAt}
                   onChange={(e) => setForm((f) => ({ ...f, dueAt: e.target.value }))}
                 />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-fg-muted mb-1.5">{t("paymentMethod")}</label>
+                <select
+                  className={inputClass}
+                  value={form.paymentMethod}
+                  onChange={(e) => setForm((f) => ({ ...f, paymentMethod: e.target.value }))}
+                >
+                  <option value="">-</option>
+                  {PAYMENT_METHODS.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                  {form.paymentMethod && !PAYMENT_METHODS.includes(form.paymentMethod) && (
+                    <option value={form.paymentMethod}>{form.paymentMethod}</option>
+                  )}
+                </select>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { Plus, FileText } from "lucide-react";
-import { EditPTIPriorityButton } from "@/components/pti/EditPTIPriorityButton";
+import { EditPTIButton } from "@/components/pti/EditPTIPriorityButton";
 import { ConfirmDeleteButton } from "@/components/shared/ConfirmDeleteButton";
 
 export default async function PTIManagementPage({
@@ -39,12 +39,7 @@ export default async function PTIManagementPage({
     { header: "Type", accessor: (r) => r.container.containerType.code },
     {
       header: t("priority"),
-      accessor: (r) =>
-        r.inspection ? (
-          r.priority
-        ) : (
-          <EditPTIPriorityButton id={r.id} priority={r.priority} />
-        ),
+      accessor: (r) => (r.priority === "URGENT" ? t("urgent") : t("normal")),
     },
     { header: tc("status"), accessor: (r) => <StatusBadge status={r.status} /> },
     { header: tc("date"), accessor: (r) => formatDateTime(r.requestedAt) },
@@ -60,6 +55,19 @@ export default async function PTIManagementPage({
           </Link>
         ) : (
           <div className="flex items-center gap-3">
+            <EditPTIButton
+              request={{
+                id: r.id,
+                priority: r.priority,
+                status: r.status,
+                inspectionType: r.inspectionType,
+                requiredDate: r.requiredDate ? r.requiredDate.toISOString() : null,
+                remarks: r.remarks,
+                requestedBy: r.requestedBy,
+                approvedBy: r.approvedBy,
+                requestedAt: r.requestedAt.toISOString(),
+              }}
+            />
             <Link href={`/pti-management/${r.id}/inspect`} className="text-brand-100 hover:underline">
               {t("inspection")}
             </Link>

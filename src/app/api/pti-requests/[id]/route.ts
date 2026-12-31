@@ -23,6 +23,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     where: { id },
     data: {
       ...(body.priority !== undefined ? { priority: body.priority } : {}),
+      ...(body.status !== undefined ? { status: body.status } : {}),
+      ...(body.inspectionType !== undefined ? { inspectionType: body.inspectionType } : {}),
+      ...(body.remarks !== undefined ? { remarks: body.remarks || null } : {}),
+      ...(body.requestedBy !== undefined ? { requestedBy: body.requestedBy || null } : {}),
+      ...(body.approvedBy !== undefined ? { approvedBy: body.approvedBy || null } : {}),
+      ...(body.requiredDate !== undefined ? { requiredDate: body.requiredDate ? new Date(body.requiredDate) : null } : {}),
+      // Operator may correct the request date/time.
+      ...(body.occurredAt ? { requestedAt: new Date(body.occurredAt) } : {}),
     },
   });
 

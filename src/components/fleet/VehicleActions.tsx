@@ -21,6 +21,8 @@ export type VehicleInfo = {
   driverName: string | null;
   driverPhone: string | null;
   status: string;
+  type: string;
+  operationalStatus: string;
   odometerKm: number | null;
 };
 
@@ -118,6 +120,8 @@ function EditVehicle({
     driverName: vehicle.driverName ?? "",
     driverPhone: vehicle.driverPhone ?? "",
     status: vehicle.status,
+    type: vehicle.type,
+    operationalStatus: vehicle.operationalStatus,
     odometerKm: vehicle.odometerKm != null ? String(vehicle.odometerKm) : "",
   });
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -147,6 +151,19 @@ function EditVehicle({
               <option value="ACTIVE">{t("statusActive")}</option>
               <option value="MAINTENANCE">{t("statusMaintenance")}</option>
               <option value="INACTIVE">{t("statusInactive")}</option>
+            </select>
+          </FormField>
+          <FormField label={t("vehicleType")}>
+            <select className={inputClass} value={form.type} onChange={(e) => set("type", e.target.value)}>
+              <option value="TRUCK">{t("typeTruck")}</option>
+              <option value="TRAILER">{t("typeTrailer")}</option>
+            </select>
+          </FormField>
+          <FormField label={t("operationalState")}>
+            <select className={inputClass} value={form.operationalStatus} onChange={(e) => set("operationalStatus", e.target.value)}>
+              <option value="IN_PARK">{t("inPark")}</option>
+              <option value="IN_USE">{t("inUse")}</option>
+              <option value="MAINTENANCE">{t("statusMaintenance")}</option>
             </select>
           </FormField>
           <FormField label={t("make")}><input className={inputClass} value={form.make} onChange={(e) => set("make", e.target.value)} /></FormField>

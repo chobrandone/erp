@@ -158,6 +158,8 @@ export default async function BillingFinancePage({
               description: r.description,
               amount: r.amount,
               dueAt: r.dueAt ? r.dueAt.toISOString() : null,
+              issuedAt: r.issuedAt.toISOString(),
+              paymentMethod: r.paymentMethod,
             }}
             customers={customers.map((c) => ({ id: c.id, label: c.name }))}
           />

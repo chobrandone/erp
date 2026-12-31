@@ -95,6 +95,7 @@ export default async function FleetManagementPage() {
       info: {
         id: v.id, plateNumber: v.plateNumber, make: v.make, model: v.model,
         driverName: v.driverName, driverPhone: v.driverPhone, status: v.status, odometerKm: v.odometerKm,
+        type: v.type, operationalStatus: v.operationalStatus,
       },
       vdocs: v.documents.map((d) => ({ id: d.id, docType: d.docType, reference: d.reference, expiryDate: d.expiryDate.toISOString() })),
     };
@@ -143,6 +144,7 @@ export default async function FleetManagementPage() {
       info: {
         id: v.id, plateNumber: v.plateNumber, make: v.make, model: v.model,
         driverName: v.driverName, driverPhone: v.driverPhone, status: v.status, odometerKm: v.odometerKm,
+        type: v.type, operationalStatus: v.operationalStatus,
       },
       docs: v.documents.map((d) => ({ id: d.id, docType: d.docType, reference: d.reference, expiryDate: d.expiryDate.toISOString() })),
     };

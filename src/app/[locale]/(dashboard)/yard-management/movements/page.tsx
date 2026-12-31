@@ -60,6 +60,7 @@ export default async function MovementsPage({
               supervisorName: r.supervisorName,
               completed: r.completed,
               remarks: r.remarks,
+              createdAt: r.createdAt.toISOString(),
             }}
           />
           <ConfirmDeleteButton apiPath={`/api/movements/${r.id}`} />
